@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2019",
+    "outDir": "dist/nodes",
+    "declaration": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,         // <-- key
+    "resolveJsonModule": true,
+    "moduleResolution": "node"
+  },
+  "include": [
+    "nodes/**/*.ts",
+    "types/**/*.d.ts"
+  ]
+}
