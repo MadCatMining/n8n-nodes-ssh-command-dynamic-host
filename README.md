@@ -114,6 +114,10 @@ File Structure
 
 🆕 Changelog
 
+1.2.1
+
+    Docs: corrected the GitHub repository URL in the README.
+
 1.2.0
 
     Multiple SSH ports: the Port field now accepts a comma-separated list (e.g. 22,2222,2022). Ports are tried in order; the node moves to the next port if one fails or is not established within 10 seconds, and fails only if every port is exhausted. The successful port is included in the output. Useful when the same key connects to servers listening on different ports.
