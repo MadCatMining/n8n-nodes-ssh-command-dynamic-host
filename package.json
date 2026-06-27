@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-ssh-command-dynamic-host",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "An n8n custom node for running SSH commands on dynamic hosts.",
   "main": "dist/nodes/SSHCommandDynamicHost.node.js",
   "types": "dist/nodes/SSHCommandDynamicHost.node.d.ts",

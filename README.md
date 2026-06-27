@@ -114,6 +114,10 @@ File Structure
 
 🆕 Changelog
 
+1.2.2
+
+    Fix: private keys whose newlines were lost in transit (collapsed to spaces, or arriving as literal \n escape sequences via expressions, env vars, or credential stores) no longer fail with "Cannot parse privateKey: Unsupported key format". The key is now normalized before connecting — escaped/CRLF newlines are restored, and a single-line key is rebuilt into proper header/body/footer form. Correctly formatted keys are unaffected.
+
 1.2.1
 
     Docs: corrected the GitHub repository URL in the README.

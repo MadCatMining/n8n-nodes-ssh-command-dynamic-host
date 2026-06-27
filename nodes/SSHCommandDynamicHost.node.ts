@@ -7,6 +7,34 @@ import {
 } from 'n8n-workflow';
 import { Client, ClientChannel, ConnectConfig } from 'ssh2';
 
+/**
+ * Repair a pasted private key whose newlines were lost in transit.
+ *
+ * ssh2's parser requires a real newline immediately after the
+ * "-----BEGIN ... -----" header and before the "-----END ... -----" footer;
+ * otherwise every format fails with "Unsupported key format". n8n string
+ * fields commonly deliver keys with newlines collapsed to spaces or encoded as
+ * literal "\n" escape sequences, so we normalise them back before connecting.
+ */
+function normalizePrivateKey(raw: string): string {
+	if (!raw) {
+		return raw;
+	}
+	let key = raw.replace(/\\r\\n|\\n|\\r/g, '\n'); // literal escaped newlines -> real
+	key = key.replace(/\r\n?/g, '\n').trim(); // CRLF/CR -> LF
+	if (key.includes('\n')) {
+		return key; // already multi-line: nothing to repair
+	}
+	// Flattened onto a single line: rebuild header / base64 body / footer.
+	const match = key.match(/^(-----BEGIN [A-Z0-9 ]+-----)([\s\S]*?)(-----END [A-Z0-9 ]+-----)$/);
+	if (!match) {
+		return key;
+	}
+	const body = match[2].replace(/\s+/g, '');
+	const wrapped = body.match(/.{1,70}/g)?.join('\n') ?? body;
+	return `${match[1]}\n${wrapped}\n${match[3]}\n`;
+}
+
 export class SSHCommandDynamicHost implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'SSH Command (Dynamic Host)',
@@ -148,7 +176,7 @@ export class SSHCommandDynamicHost implements INodeType {
 
 					// Prefer key-based auth when a key is provided; fall back to password.
 					if (privateKey) {
-						connectConfig.privateKey = privateKey;
+						connectConfig.privateKey = normalizePrivateKey(privateKey);
 						if (passphrase) {
 							connectConfig.passphrase = passphrase;
 						}
